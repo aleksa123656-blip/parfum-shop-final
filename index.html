@@ -22,13 +22,23 @@
 <body>
   <div id="catalog"></div>
 
+  <!-- КНОПКА КОРЗИНЫ В КАТАЛОГЕ -->
+  <div style="padding: 15px; text-align: center;">
+    <button onclick="openCart()" style="background:#28a745; padding:14px 20px; font-size:16px; font-weight:600; border-radius:10px; cursor:pointer;">
+      Корзина (<span id="cart-count">0</span>)
+    </button>
+  </div>
+
   <script>
     Telegram.WebApp.ready(); Telegram.WebApp.expand();
+
     const products = [
       { id:1, name:"Dior Sauvage 100ml", price:8900, img:"https://i.imgur.com/abc123.jpg" },
       { id:2, name:"Chanel No.5 50ml", price:12900, img:"https://i.imgur.com/def456.jpg" }
     ];
+
     const catalog = document.getElementById('catalog');
+
     products.forEach(p => {
       const div = document.createElement('div');
       div.className = 'product';
@@ -42,12 +52,30 @@
       `;
       catalog.appendChild(div);
     });
+
+    // Функция добавления в корзину
     function add(id) {
       let c = JSON.parse(localStorage.getItem('c')||'[]');
       const i = c.find(x=>x.id==id); if(i) i.q++; else c.push({id,q:1});
       localStorage.setItem('c',JSON.stringify(c));
+      updateCartCount();
       Telegram.WebApp.HapticFeedback.impactOccurred('light');
     }
+
+    // Функция открытия корзины
+    function openCart() {
+      window.location.href = 'cart.html';
+    }
+
+    // Обновление счётчика
+    function updateCartCount() {
+      const c = JSON.parse(localStorage.getItem('c')||'[]');
+      const count = c.reduce((s,x)=>s+x.q,0);
+      document.getElementById('cart-count').textContent = count;
+    }
+
+    // Запуск при загрузке
+    updateCartCount();
   </script>
 </body>
 </html>
